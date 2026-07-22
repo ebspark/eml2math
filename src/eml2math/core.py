@@ -26,6 +26,18 @@ from eml2math.ast import (
     Variable,
 )
 
+__all__ = [
+    "Complexity",
+    "canonicalize",
+    "children",
+    "complexity",
+    "deserialize",
+    "expression_key",
+    "fingerprint",
+    "rebuild",
+    "serialize",
+]
+
 
 @dataclass(frozen=True, slots=True)
 class Complexity:

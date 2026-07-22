@@ -49,6 +49,8 @@ def verify_equivalent(
             left, right = evaluate(original, env), evaluate(candidate, env)
         except EvaluationError:
             continue
+        if not isinstance(left, float) or not isinstance(right, float):
+            continue
         if not math.isfinite(left) or not math.isfinite(right):
             continue
         error = abs(left - right)

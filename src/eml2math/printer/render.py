@@ -58,7 +58,10 @@ def _render(
             expression.right, mode
         )
     else:
-        left, right_expr = _render(expression.left, mode, precedence), _render(
+        # A Power left operand must re-wrap an equal-precedence child because
+        # ^ parses right-associatively; other operators bind left.
+        left_parent = precedence + 1 if isinstance(expression, Power) else precedence
+        left, right_expr = _render(expression.left, mode, left_parent), _render(
             expression.right, mode, precedence, True
         )
     if isinstance(expression, Add):
@@ -73,7 +76,11 @@ def _render(
             if mode == "latex"
             else f"{left} / {right_expr}"
         )
-        return f"({value})" if precedence < parent else value
+        return (
+            f"({value})"
+            if precedence < parent or (right and precedence == parent)
+            else value
+        )
     elif isinstance(expression, Power):
         if mode == "latex":
             value = f"{left}^{{{right_expr}}}"
@@ -89,7 +96,11 @@ def _render(
     else:
         raise TypeError(expression)
     value = left + operator + right_expr
-    return f"({value})" if precedence < parent else value
+    return (
+        f"({value})"
+        if precedence < parent or (right and precedence == parent)
+        else value
+    )
 
 
 def to_text(expression: Expression) -> str:

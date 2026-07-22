@@ -74,7 +74,14 @@ def evaluate(
                     case "Divide":
                         return left_value / right_value
                     case "Power":
-                        return left_value**right_value
+                        result = left_value**right_value
+                        if isinstance(result, complex):
+                            # float ** float yields complex for a negative
+                            # base with a fractional exponent; stay real.
+                            raise ValueError(
+                                "negative base with a non-integer exponent"
+                            )
+                        return result
                     case _:
                         raise TypeError(
                             f"Unsupported binary expression: {expression!r}"

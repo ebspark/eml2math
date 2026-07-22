@@ -1,5 +1,7 @@
 """Public API for EML parsing, symbolic simplification, and rendering."""
 
+from eml2math import constructions
+from eml2math.assumptions import Assumptions
 from eml2math.ast import (
     EML,
     Add,
@@ -16,9 +18,16 @@ from eml2math.ast import (
 )
 from eml2math.core import Complexity, canonicalize, complexity, fingerprint
 from eml2math.dag import ExpressionDag, common_subexpressions
+from eml2math.decompile import (
+    DecompilationResult,
+    decompile,
+    decompiler_rules,
+    recognition_rules,
+)
 from eml2math.discovery import DiscoveryCandidate, discover_identities
 from eml2math.egraph import EGraph, SaturationResult
 from eml2math.evaluate import EvaluationError, evaluate, variables
+from eml2math.identities.handoff import handoff_database, handoff_identities
 from eml2math.parser import ParseError, parse, parse_latex, parse_with_diagnostics
 from eml2math.printer import to_latex, to_text, to_unicode
 from eml2math.proving import (
@@ -45,12 +54,17 @@ from eml2math.verify import (
 
 __all__ = [
     "Add",
+    "Assumptions",
     "canonicalize",
     "common_subexpressions",
     "Complexity",
     "complexity",
     "ConfidenceReport",
     "Constant",
+    "constructions",
+    "DecompilationResult",
+    "decompile",
+    "decompiler_rules",
     "Divide",
     "DiscoveryCandidate",
     "discover_identities",
@@ -61,6 +75,8 @@ __all__ = [
     "ExpressionDag",
     "fingerprint",
     "Function",
+    "handoff_database",
+    "handoff_identities",
     "Log",
     "Multiply",
     "Negate",
@@ -84,6 +100,7 @@ __all__ = [
     "parse",
     "parse_latex",
     "parse_with_diagnostics",
+    "recognition_rules",
     "simplify",
     "to_latex",
     "to_text",

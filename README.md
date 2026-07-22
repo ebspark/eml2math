@@ -56,6 +56,25 @@ assert verify_equivalent(expr, simplify(expr), samples=20).equivalent
 `verify_equivalent` samples only environments where both expressions are
 defined; it is a useful test guard, not a proof of symbolic equivalence.
 
+## The handoff dictionary and decompiler
+
+The library ships the refereed EML construction dictionary — the proof that
+`eml` plus the constant 1 generates every elementary exp-log operation — in
+three layers: pure-EML builders (`eml2math.constructions`), a provenance-rich
+identity pack (`eml2math.identities.handoff`), and a two-phase decompiler
+that recognizes whole constructions before rule-level rewriting.
+
+```python
+from eml2math import Variable, constructions, decompile, to_text
+
+x, y = Variable("x"), Variable("y")
+tree = constructions.mul(x, y)          # ~500 nested eml calls, total on R^2
+print(to_text(decompile(tree).expression))  # x * y
+```
+
+See [docs/handoff.md](docs/handoff.md) for the dictionary, the float64
+viability windows, and the recognition-before-rewriting design.
+
 ## Architecture
 
 `ast` is intentionally independent. `parser` only produces ASTs; `rewrite`

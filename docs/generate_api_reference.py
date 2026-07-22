@@ -9,8 +9,10 @@ from pathlib import Path
 MODULES = (
     "eml2math",
     "eml2math.ast",
+    "eml2math.constructions",
     "eml2math.core",
     "eml2math.dag",
+    "eml2math.decompile",
     "eml2math.parser",
     "eml2math.rewrite",
     "eml2math.simplify",

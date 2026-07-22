@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from eml2math import parse, simplify, to_latex, to_text, to_unicode
+from eml2math import decompile, parse, simplify, to_latex, to_text, to_unicode
 
 
 def main() -> None:
@@ -13,8 +13,14 @@ def main() -> None:
     parser.add_argument(
         "--format", choices=("text", "unicode", "latex"), default="text"
     )
+    parser.add_argument(
+        "--decompile",
+        action="store_true",
+        help="recognize verified handoff constructions before simplifying",
+    )
     args = parser.parse_args()
-    expression = simplify(parse(args.expression))
+    tree = parse(args.expression)
+    expression = decompile(tree).expression if args.decompile else simplify(tree)
     print(
         {"text": to_text, "unicode": to_unicode, "latex": to_latex}[args.format](
             expression

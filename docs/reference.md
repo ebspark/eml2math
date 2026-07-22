@@ -6,6 +6,10 @@
 
 Add(left: 'Expression', right: 'Expression')
 
+### `Assumptions`
+
+Known real-domain facts, designed to grow without changing AST nodes.
+
 ### `canonicalize`
 
 Normalize child order and associativity for commutative core operations.
@@ -29,6 +33,22 @@ Evidence from one or more verification modes, never a proof by default.
 ### `Constant`
 
 A finite or floating-point numerical literal.
+
+### `constructions`
+
+Pure-EML builders for the verified handoff construction dictionary.
+
+### `DecompilationResult`
+
+Readable expression plus the recognition and simplification traces.
+
+### `decompile`
+
+Rewrite an EML tree to readable elementary form with a full trace.
+
+### `decompiler_rules`
+
+The default conservative rules plus decompilation rewrites.
 
 ### `Divide`
 
@@ -69,6 +89,14 @@ Return a deterministic BLAKE2 structural fingerprint.
 ### `Function`
 
 An elementary function with one argument.
+
+### `handoff_database`
+
+Build the in-memory handoff identity database.
+
+### `handoff_identities`
+
+Return the handoff dictionary; pattern variables are match slots.
 
 ### `Log`
 
@@ -161,6 +189,10 @@ Parse nested mathematical LaTeX into an EML AST.
 ### `parse_with_diagnostics`
 
 Parse source without forcing interactive clients to catch exceptions.
+
+### `recognition_rules`
+
+Compile identities into wildcard rules, largest EML pattern first.
 
 ### `simplify`
 
@@ -256,9 +288,177 @@ A named symbolic input.
 
 Yield an expression and all descendants in preorder.
 
+## `eml2math.constructions`
+
+### `add`
+
+Total addition: ``a + b = exp(a) - ((exp(a) - a) - b)`` — 9 calls.
+
+### `add_one_liner`
+
+The 15-call addition whose only leaves are ``a``, ``b``, and literal 1.
+
+### `cosh`
+
+``cosh(t)`` as ``(exp(t) + exp(-t)) / 2``.
+
+### `div`
+
+``s / t`` with natural domain exactly ``t != 0``.
+
+### `divq`
+
+``s / r`` for any real ``s`` and ``r > 0``: ``(A+B)/r - 2B/r``.
+
+### `dpos`
+
+``p / r`` for strictly positive ``p, r`` via ``exp(log p - log r)``.
+
+### `e`
+
+The constant ``e`` as ``eml(1, 1)``.
+
+### `exp`
+
+``exp(t)`` as ``eml(t, 1)`` — one call.
+
+### `gauss`
+
+``exp(-t**2)``.
+
+### `half`
+
+The exact constant ``1/2`` as ``divq(1, 1 + 1)``.
+
+### `inv`
+
+``1 / t`` with natural domain exactly ``t != 0`` via ``t / (t * t)``.
+
+### `ln`
+
+``log(t)`` for ``t > 0`` via the 3-call bootstrap.
+
+### `logb`
+
+``log(a) / log(b)`` — the base-``b`` logarithm.
+
+### `lse`
+
+Smooth max for ``k > 0``: ``log(exp(k*a) + exp(k*b)) / k``.
+
+### `mul`
+
+Total multiplication by splitting both factors into positives.
+
+### `neg`
+
+Total negation: ``-t = 1 - (1 + t)`` — 11 calls.
+
+### `power`
+
+``a ** b`` for ``a > 0`` via ``exp(b * log(a))``.
+
+### `ppos`
+
+``p * r`` for strictly positive ``p, r`` via ``exp(log p + log r)``.
+
+### `q`
+
+The positive splitter ``Q(s) = exp(s) - s >= 1`` as a 2-call term.
+
+### `sigmoid`
+
+``1 / (1 + exp(-t))``.
+
+### `sinh`
+
+``sinh(t)`` as ``cosh(t) - exp(-t)`` — avoids halving a signed value.
+
+### `sqrt`
+
+``sqrt(a)`` for ``a > 0`` as ``a ** (1/2)``.
+
+### `sub`
+
+Total subtraction as ``add(a, neg(b))`` — the numerically kind form.
+
+### `sub_tower`
+
+Subtraction via ``exp(a) - (Q(a) + b)`` — fewer calls, explosive numerics.
+
+### `tanh`
+
+``tanh(t)`` as ``sinh(t) / cosh(t)``.
+
+### `zero`
+
+``0`` from the seed 1 alone: ``eml(1, eml(eml(1, 1), 1))``.
+
 ## `eml2math.core`
 
+### `Complexity`
+
+Structural metrics used by optimizers, benchmarks, and research tools.
+
+### `canonicalize`
+
+Normalize child order and associativity for commutative core operations.
+
+### `children`
+
+Return immediate children without exposing AST implementation details.
+
+### `complexity`
+
+Measure tree size, DAG size, EML count, depth, and rough runtime cost.
+
+### `deserialize`
+
+Restore an AST from :func:`serialize` output.
+
+### `expression_key`
+
+Produce a stable total ordering key independent of dataclass ``repr``.
+
+### `fingerprint`
+
+Return a deterministic BLAKE2 structural fingerprint.
+
+### `rebuild`
+
+Recreate an expression with replacement children.
+
+### `serialize`
+
+Create a JSON-safe, versionable structural representation.
+
 ## `eml2math.dag`
+
+### `ExpressionDag`
+
+Own an intern pool so structurally equal nodes use one object identity.
+
+### `common_subexpressions`
+
+Return structural occurrence counts for repeated subexpressions.
+
+## `eml2math.decompile`
+
+### `DecompilationResult`
+
+Readable expression plus the recognition and simplification traces.
+
+### `decompile`
+
+Rewrite an EML tree to readable elementary form with a full trace.
+
+### `decompiler_rules`
+
+The default conservative rules plus decompilation rewrites.
+
+### `recognition_rules`
+
+Compile identities into wildcard rules, largest EML pattern first.
 
 ## `eml2math.parser`
 

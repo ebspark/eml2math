@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from eml2math.ast import Expression
 from eml2math.core import children, rebuild
 
+__all__ = ["ExpressionDag", "common_subexpressions"]
+
 
 @dataclass(slots=True)
 class ExpressionDag:
