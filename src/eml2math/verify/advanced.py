@@ -55,6 +55,11 @@ class Interval:
         if self.lower > self.upper:
             raise ValueError("Interval lower bound must not exceed upper bound")
 
+    @property
+    def contains_zero(self) -> bool:
+        """Whether zero belongs to this closed interval."""
+        return self.lower <= 0 <= self.upper
+
 
 def _decimal_evaluate(
     expression: Expression, environment: Mapping[str, Decimal]
@@ -123,10 +128,11 @@ def _high_precision_check(
 def interval_evaluate(
     expression: Expression, environment: Mapping[str, Interval]
 ) -> Interval:
-    """Evaluate a conservative interval for monotone core EML operations.
+    """Evaluate a conservative real interval, including trigonometric ranges.
 
-    Non-monotone functions are intentionally rejected until a dedicated
-    interval backend is installed through the plugin interface.
+    Functions with disconnected ranges are enclosed in one conservative hull.
+    A tangent interval containing a pole becomes ``[-inf, inf]``; this preserves
+    soundness while exposing the loss of useful precision to callers.
     """
     match expression:
         case Constant(value=value):
@@ -144,6 +150,8 @@ def interval_evaluate(
             if result.lower <= 0:
                 raise ValueError("log interval crosses its real domain boundary")
             return Interval(math.log(result.lower), math.log(result.upper))
+        case Function(name=name, argument=argument):
+            return _interval_function(name, interval_evaluate(argument, environment))
         case EML(left=left, right=right):
             left_range, right_range = interval_evaluate(
                 left, environment
@@ -175,10 +183,109 @@ def interval_evaluate(
                 first.upper * second.upper,
             )
             return Interval(min(values), max(values))
+        case Divide(left=left, right=right):
+            numerator, denominator = interval_evaluate(
+                left, environment
+            ), interval_evaluate(right, environment)
+            if denominator.contains_zero:
+                return Interval(-math.inf, math.inf)
+            reciprocal = Interval(1 / denominator.upper, 1 / denominator.lower)
+            return _multiply_intervals(numerator, reciprocal)
+        case Power(left=left, right=right):
+            base, exponent = interval_evaluate(left, environment), interval_evaluate(
+                right, environment
+            )
+            return _power_intervals(base, exponent)
         case _:
             raise ValueError(
                 f"Interval backend does not support {type(expression).__name__}"
             )
+
+
+def _multiply_intervals(first: Interval, second: Interval) -> Interval:
+    values = (
+        first.lower * second.lower,
+        first.lower * second.upper,
+        first.upper * second.lower,
+        first.upper * second.upper,
+    )
+    return Interval(min(values), max(values))
+
+
+def _interval_function(name: str, value: Interval) -> Interval:
+    if name == "sqrt":
+        if value.lower < 0:
+            raise ValueError("sqrt interval crosses its real domain boundary")
+        return Interval(math.sqrt(value.lower), math.sqrt(value.upper))
+    if name == "abs":
+        return Interval(
+            0 if value.contains_zero else min(abs(value.lower), abs(value.upper)),
+            max(abs(value.lower), abs(value.upper)),
+        )
+    if name in {"sin", "cos"}:
+        function = math.sin if name == "sin" else math.cos
+        period_start = math.pi / 2 if name == "sin" else 0.0
+        values = [function(value.lower), function(value.upper)]
+        first = math.ceil((value.lower - period_start) / math.pi)
+        last = math.floor((value.upper - period_start) / math.pi)
+        for index in range(first, last + 1):
+            values.append(function(period_start + index * math.pi))
+        return Interval(min(values), max(values))
+    if name == "tan":
+        first_pole = math.ceil((value.lower - math.pi / 2) / math.pi)
+        last_pole = math.floor((value.upper - math.pi / 2) / math.pi)
+        if first_pole <= last_pole:
+            return Interval(-math.inf, math.inf)
+        return Interval(math.tan(value.lower), math.tan(value.upper))
+    monotone = {
+        "sinh": math.sinh,
+        "tanh": math.tanh,
+        "asin": math.asin,
+        "atan": math.atan,
+        "asinh": math.asinh,
+    }
+    if name in monotone:
+        if name == "asin" and (value.lower < -1 or value.upper > 1):
+            raise ValueError("asin interval crosses its real domain boundary")
+        return Interval(monotone[name](value.lower), monotone[name](value.upper))
+    if name == "cosh":
+        values = [math.cosh(value.lower), math.cosh(value.upper)]
+        if value.contains_zero:
+            values.append(1.0)
+        return Interval(min(values), max(values))
+    if name == "acos":
+        if value.lower < -1 or value.upper > 1:
+            raise ValueError("acos interval crosses its real domain boundary")
+        return Interval(math.acos(value.upper), math.acos(value.lower))
+    if name == "acosh":
+        if value.lower < 1:
+            raise ValueError("acosh interval crosses its real domain boundary")
+        return Interval(math.acosh(value.lower), math.acosh(value.upper))
+    if name == "atanh":
+        if value.lower <= -1 or value.upper >= 1:
+            raise ValueError("atanh interval crosses its real domain boundary")
+        return Interval(math.atanh(value.lower), math.atanh(value.upper))
+    raise ValueError(f"Interval backend does not support function {name!r}")
+
+
+def _power_intervals(base: Interval, exponent: Interval) -> Interval:
+    if exponent.lower == exponent.upper and exponent.lower.is_integer():
+        power = int(exponent.lower)
+        if power < 0 and base.contains_zero:
+            return Interval(-math.inf, math.inf)
+        values = [base.lower**power, base.upper**power]
+        if power % 2 == 0 and base.contains_zero:
+            values.append(0.0)
+        return Interval(min(values), max(values))
+    if base.lower <= 0:
+        raise ValueError("non-integer interval powers require a positive base interval")
+    values = [
+        base.lower**exponent.lower,
+        base.lower**exponent.upper,
+        base.upper**exponent.lower,
+        base.upper**exponent.upper,
+    ]
+    return Interval(min(values), max(values))
 
 
 def verify(

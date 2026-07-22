@@ -35,6 +35,10 @@ For development, clone the repository and run `pip install -e '.[dev]'`.
 - Versioned, provenance-aware JSON identity packs.
 - Plain text, Unicode, LaTeX, Mermaid, and Graphviz output.
 - Float, Decimal, symbolic, and interval-extension verification reports.
+- Grammar-driven mathematical-LaTeX import, including nested fractions, roots,
+  implicit multiplication, powers, and named operators.
+- Bounded equality saturation, optional SymPy/Z3 proof adapters, and explicitly
+  labelled numerical identity discovery.
 - No runtime dependencies; Python 3.12+.
 
 ## API sketch

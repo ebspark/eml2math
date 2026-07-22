@@ -52,28 +52,6 @@ def parse_with_diagnostics(
         return None, ParseDiagnostic(str(exc), offset, line, offset - previous)
 
 
-def _latex_to_source(source: str) -> str:
-    """Translate a conservative LaTeX subset into the ordinary parser syntax."""
-    text = source.strip().replace("\\left", "").replace("\\right", "")
-    text = text.replace("\\cdot", "*").replace("\\times", "*")
-    text = text.replace("\\ln", "log").replace("\\exp", "exp")
-    text = text.replace("{", "(").replace("}", ")")
-    fraction = re.compile(r"\\frac\(([^()]*)\)\(([^()]*)\)")
-    while fraction.search(text):
-        text = fraction.sub(r"(\1)/(\2)", text)
-    text = re.sub(r"\^\(([^()]*)\)", r"^(\1)", text)
-    return text
-
-
-def parse_latex(source: str) -> Expression:
-    """Parse practical LaTeX: ``\\frac``, powers, ``\\ln``, ``\\exp``, and EML.
-
-    It intentionally avoids pretending to be a complete TeX math parser.
-    Install a dedicated parser plugin for broad LaTeX dialect support.
-    """
-    return parse(_latex_to_source(source))
-
-
 def from_sympy(expression: Any) -> Expression:
     """Convert common SymPy expression objects without importing SymPy at runtime."""
     name = expression.func.__name__

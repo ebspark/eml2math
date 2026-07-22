@@ -71,3 +71,23 @@ engines: equality saturation can implement an optimizer; theorem provers can
 implement a verifier; graph UIs can consume Mermaid/DOT exports; and symbolic
 regression can produce normal ASTs plus identity-pack candidates. This keeps
 experimental work composable and reproducible.
+
+## Advanced backends
+
+The LaTeX importer now has its own recursive grammar rather than translating
+text into the ordinary parser. It supports nested fractions, implicit products,
+grouping, powers, roots, logarithm bases, common elementary functions, spacing
+commands, and `\operatorname{eml}`. It intentionally parses *mathematical
+LaTeX*, not arbitrary TeX macros, layouts, or document commands; those belong
+in a future TeX frontend plugin.
+
+The interval backend computes conservative hulls for arithmetic, EML, powers,
+absolute value, roots, hyperbolic/inverse functions, and non-monotone `sin`,
+`cos`, and `tan`. Disconnected results are represented by a safe hull; a range
+that crosses a tangent pole is `[-∞, ∞]`.
+
+`EGraph` is a bounded equality-saturation backend over declarative rules.
+`StructuralProver`, `SymPyProver`, and `Z3Prover` share a proof protocol; the
+Z3 adapter is deliberately restricted to decidable algebraic real arithmetic.
+`discover_identities` only creates numerically verified candidates, preserving
+the distinction between discovery and proof.

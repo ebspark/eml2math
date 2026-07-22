@@ -23,7 +23,27 @@ from eml2math.ast import (
 _TOKEN = re.compile(
     r"\s*(?:(?P<number>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)|(?P<name>[A-Za-z_]\w*)|(?P<op>[+\-*/^(),]))"
 )
-_KNOWN_UNARY = frozenset({"exp", "log", "ln", "sin", "cos", "tan", "sqrt", "abs"})
+_KNOWN_UNARY = frozenset(
+    {
+        "exp",
+        "log",
+        "ln",
+        "sin",
+        "cos",
+        "tan",
+        "asin",
+        "acos",
+        "atan",
+        "sinh",
+        "cosh",
+        "tanh",
+        "asinh",
+        "acosh",
+        "atanh",
+        "sqrt",
+        "abs",
+    }
+)
 
 
 class ParseError(ValueError):

@@ -34,9 +34,21 @@ A finite or floating-point numerical literal.
 
 Divide(left: 'Expression', right: 'Expression')
 
+### `DiscoveryCandidate`
+
+A numerically supported, explicitly non-proven identity proposal.
+
+### `discover_identities`
+
+Find numerically equivalent pairs in a finite candidate pool.
+
 ### `EML`
 
 The EML operator: ``exp(left) - log(right)``.
+
+### `EGraph`
+
+An equality graph over immutable AST alternatives.
 
 ### `EvaluationError`
 
@@ -82,6 +94,14 @@ Raised when source text is not in the EML expression grammar.
 
 Power(left: 'Expression', right: 'Expression')
 
+### `ProofResult`
+
+A backend-neutral theorem-proving outcome with an auditable message.
+
+### `ProofStatus`
+
+Enum where members are also (and must be) strings
+
 ### `RewriteRule`
 
 A named local transformation; returning ``None`` means no match.
@@ -102,9 +122,21 @@ Final expression plus an auditable sequence of rewrite steps.
 
 Apply ordered local rewrites bottom-up until the tree is stable.
 
+### `SaturationResult`
+
+Outcome and resource usage of a bounded equality-saturation run.
+
+### `StructuralProver`
+
+Prove equality only when conservative canonical forms are identical.
+
 ### `Subtract`
 
 Subtract(left: 'Expression', right: 'Expression')
+
+### `SymPyProver`
+
+Use SymPy simplification when the optional dependency is installed.
 
 ### `Variable`
 
@@ -124,7 +156,7 @@ Parse an EML/elementary expression into an immutable AST.
 
 ### `parse_latex`
 
-Parse practical LaTeX: ``\frac``, powers, ``\ln``, ``\exp``, and EML.
+Parse nested mathematical LaTeX into an EML AST.
 
 ### `parse_with_diagnostics`
 
@@ -157,6 +189,10 @@ Collect complementary verification evidence in a confidence report.
 ### `verify_equivalent`
 
 Probabilistically check two real expressions on jointly valid samples.
+
+### `Z3Prover`
+
+SMT proof backend for the polynomial/rational real-arithmetic fragment.
 
 ## `eml2math.ast`
 
@@ -244,7 +280,7 @@ Parse an EML/elementary expression into an immutable AST.
 
 ### `parse_latex`
 
-Parse practical LaTeX: ``\frac``, powers, ``\ln``, ``\exp``, and EML.
+Parse nested mathematical LaTeX into an EML AST.
 
 ### `parse_with_diagnostics`
 
@@ -372,7 +408,7 @@ VerificationResult(equivalent: 'bool', valid_samples: 'int', attempted_samples: 
 
 ### `interval_evaluate`
 
-Evaluate a conservative interval for monotone core EML operations.
+Evaluate a conservative real interval, including trigonometric ranges.
 
 ### `verify`
 

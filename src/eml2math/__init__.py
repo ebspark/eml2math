@@ -16,9 +16,18 @@ from eml2math.ast import (
 )
 from eml2math.core import Complexity, canonicalize, complexity, fingerprint
 from eml2math.dag import ExpressionDag, common_subexpressions
+from eml2math.discovery import DiscoveryCandidate, discover_identities
+from eml2math.egraph import EGraph, SaturationResult
 from eml2math.evaluate import EvaluationError, evaluate, variables
 from eml2math.parser import ParseError, parse, parse_latex, parse_with_diagnostics
 from eml2math.printer import to_latex, to_text, to_unicode
+from eml2math.proving import (
+    ProofResult,
+    ProofStatus,
+    StructuralProver,
+    SymPyProver,
+    Z3Prover,
+)
 from eml2math.rewrite import RewriteRule, RuleRegistry
 from eml2math.simplify import (
     OptimizationTarget,
@@ -43,7 +52,10 @@ __all__ = [
     "ConfidenceReport",
     "Constant",
     "Divide",
+    "DiscoveryCandidate",
+    "discover_identities",
     "EML",
+    "EGraph",
     "EvaluationError",
     "Exp",
     "ExpressionDag",
@@ -55,12 +67,17 @@ __all__ = [
     "OptimizationTarget",
     "ParseError",
     "Power",
+    "ProofResult",
+    "ProofStatus",
     "RewriteRule",
     "RuleRegistry",
     "SimplificationError",
     "SimplificationResult",
     "Simplifier",
+    "SaturationResult",
+    "StructuralProver",
     "Subtract",
+    "SymPyProver",
     "Variable",
     "VerificationResult",
     "evaluate",
@@ -74,4 +91,5 @@ __all__ = [
     "variables",
     "verify",
     "verify_equivalent",
+    "Z3Prover",
 ]
