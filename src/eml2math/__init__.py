@@ -1,0 +1,77 @@
+"""Public API for EML parsing, symbolic simplification, and rendering."""
+
+from eml2math.ast import (
+    EML,
+    Add,
+    Constant,
+    Divide,
+    Exp,
+    Function,
+    Log,
+    Multiply,
+    Negate,
+    Power,
+    Subtract,
+    Variable,
+)
+from eml2math.core import Complexity, canonicalize, complexity, fingerprint
+from eml2math.dag import ExpressionDag, common_subexpressions
+from eml2math.evaluate import EvaluationError, evaluate, variables
+from eml2math.parser import ParseError, parse, parse_latex, parse_with_diagnostics
+from eml2math.printer import to_latex, to_text, to_unicode
+from eml2math.rewrite import RewriteRule, RuleRegistry
+from eml2math.simplify import (
+    OptimizationTarget,
+    SimplificationError,
+    SimplificationResult,
+    Simplifier,
+    simplify,
+)
+from eml2math.verify import (
+    ConfidenceReport,
+    VerificationResult,
+    verify,
+    verify_equivalent,
+)
+
+__all__ = [
+    "Add",
+    "canonicalize",
+    "common_subexpressions",
+    "Complexity",
+    "complexity",
+    "ConfidenceReport",
+    "Constant",
+    "Divide",
+    "EML",
+    "EvaluationError",
+    "Exp",
+    "ExpressionDag",
+    "fingerprint",
+    "Function",
+    "Log",
+    "Multiply",
+    "Negate",
+    "OptimizationTarget",
+    "ParseError",
+    "Power",
+    "RewriteRule",
+    "RuleRegistry",
+    "SimplificationError",
+    "SimplificationResult",
+    "Simplifier",
+    "Subtract",
+    "Variable",
+    "VerificationResult",
+    "evaluate",
+    "parse",
+    "parse_latex",
+    "parse_with_diagnostics",
+    "simplify",
+    "to_latex",
+    "to_text",
+    "to_unicode",
+    "variables",
+    "verify",
+    "verify_equivalent",
+]

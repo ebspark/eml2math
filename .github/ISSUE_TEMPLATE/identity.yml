@@ -1,0 +1,15 @@
+name: Identity proposal
+description: Propose a documented EML identity pack entry.
+body:
+  - type: textarea
+    attributes:
+      label: Pattern and replacement
+      description: Include domain assumptions and a derivation or source when available.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Confidence
+      options: [conjectural, numerically verified, proven]
+    validations:
+      required: true

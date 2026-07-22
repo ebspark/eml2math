@@ -1,0 +1,14 @@
+name: Bug report
+description: Report incorrect parsing, rewriting, evaluation, or rendering.
+body:
+  - type: textarea
+    attributes:
+      label: Reproduction
+      description: Include expression text, expected behavior, and actual behavior.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: eml2math version
+    validations:
+      required: true

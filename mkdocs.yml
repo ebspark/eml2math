@@ -1,0 +1,9 @@
+site_name: eml2math
+site_description: Reference architecture for Exponential Minus Logarithm mathematics
+theme:
+  name: mkdocs
+nav:
+  - Overview: index.md
+  - Architecture: architecture.md
+  - API: api.md
+  - Generated API: reference.md
