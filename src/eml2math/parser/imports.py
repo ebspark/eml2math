@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -97,6 +98,15 @@ def to_sympy(expression: Expression) -> Any:
         ) from exc
     match expression:
         case Constant(value=value):
+            # EXACT binary rational, never Float: a proof backend must not
+            # do approximate arithmetic.  SymPy Float folding lets a tuned
+            # constant pair like (c1, c2) with e^c2 - e^c1 = 0.5 + O(ulp)
+            # "prove" equal to 1/2 — an evolved searcher exploited exactly
+            # this.  As the IEEE value's exact rational, e^c stays symbolic
+            # and only true identities simplify to zero.  (Non-finite
+            # constants have no rational form; Float preserves behavior.)
+            if math.isfinite(value):
+                return sympy.Rational(*value.as_integer_ratio())
             return sympy.Float(value)
         case Variable(name=name):
             return sympy.Symbol(name)
