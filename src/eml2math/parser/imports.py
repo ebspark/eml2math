@@ -98,13 +98,20 @@ def to_sympy(expression: Expression) -> Any:
         ) from exc
     match expression:
         case Constant(value=value):
-            # EXACT binary rational, never Float: a proof backend must not
-            # do approximate arithmetic.  SymPy Float folding lets a tuned
+            # EXACT semantics, never Float: a proof backend must not do
+            # approximate arithmetic.  SymPy Float folding lets a tuned
             # constant pair like (c1, c2) with e^c2 - e^c1 = 0.5 + O(ulp)
             # "prove" equal to 1/2 — an evolved searcher exploited exactly
-            # this.  As the IEEE value's exact rational, e^c stays symbolic
-            # and only true identities simplify to zero.  (Non-finite
-            # constants have no rational form; Float preserves behavior.)
+            # this.  Two exact readings: the double nearest Euler's number
+            # is, by convention, the system's representation OF E (it is
+            # the distinguished constant, and constant folding produces
+            # exactly this bit pattern from exp(1)); every other finite
+            # value means its own binary rational, under which e^c stays
+            # symbolic and only true identities simplify to zero.
+            # (Non-finite constants have no rational form; Float
+            # preserves their behavior.)
+            if value == math.e:
+                return sympy.E
             if math.isfinite(value):
                 return sympy.Rational(*value.as_integer_ratio())
             return sympy.Float(value)
